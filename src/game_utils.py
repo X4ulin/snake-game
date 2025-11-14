@@ -17,8 +17,16 @@ class Snake:
                 return food
     
     def change_direction(self, new_direction):
-        # ✅ CORREÇÃO SIMPLES - sempre muda a direção
-        self.direction = new_direction
+        # ✅ CORREÇÃO DEFINITIVA: Não permite mudar para direção oposta
+        current_dx, current_dy = self.direction
+        new_dx, new_dy = new_direction
+        
+        # Verifica se é direção oposta
+        is_opposite = (current_dx == -new_dx and current_dy == -new_dy)
+        
+        # Só muda se NÃO for direção oposta
+        if not is_opposite:
+            self.direction = new_direction
     
     def move(self):
         if self.game_over:
