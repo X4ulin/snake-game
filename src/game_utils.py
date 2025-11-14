@@ -17,9 +17,8 @@ class Snake:
                 return food
     
     def change_direction(self, new_direction):
-        # Não permitir movimento contrário
-        if (new_direction[0] * -1, new_direction[1] * -1) != self.direction:
-            self.direction = new_direction
+        # ✅ CORREÇÃO SIMPLES - sempre muda a direção
+        self.direction = new_direction
     
     def move(self):
         if self.game_over:
@@ -27,25 +26,28 @@ class Snake:
         
         head_x, head_y = self.snake[0]
         dx, dy = self.direction
-        new_head = ((head_x + dx) % self.width, (head_y + dy) % self.height)
+        new_head = (head_x + dx, head_y + dy)
+        
+        # Verificar colisão com as bordas
+        if (new_head[0] < 0 or new_head[0] >= self.width or 
+            new_head[1] < 0 or new_head[1] >= self.height):
+            self.game_over = True
+            return
         
         # Verificar colisão com próprio corpo
         if new_head in self.snake:
             self.game_over = True
             return
         
-        # Verificar se comeu a comida ANTES de mover
-        ate_food = False
-        if new_head == self.food:
+        # Verificar se comeu a comida
+        ate_food = (new_head == self.food)
+        
+        if ate_food:
             self.score += 10
-            ate_food = True
             self.food = self.generate_food()
-        
-        # Mover a cobra
-        self.snake.insert(0, new_head)
-        
-        # Só remover a cauda se não comeu comida
-        if not ate_food:
+            self.snake.insert(0, new_head)
+        else:
+            self.snake.insert(0, new_head)
             self.snake.pop()
     
     def get_game_state(self):

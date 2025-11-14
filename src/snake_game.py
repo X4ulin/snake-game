@@ -9,10 +9,11 @@ class SnakeGame:
         self.width = 20
         self.height = 20
         self.screen = pygame.display.set_mode((self.width * self.cell_size, self.height * self.cell_size))
-        pygame.display.set_caption("Snake Game")
+        pygame.display.set_caption("Snake Game - Colisão com Bordas")
         self.clock = pygame.time.Clock()
         self.snake = Snake(self.width, self.height)
         self.font = pygame.font.Font(None, 36)
+        self.small_font = pygame.font.Font(None, 24)
     
     def handle_events(self):
         for event in pygame.event.get():
@@ -34,9 +35,14 @@ class SnakeGame:
     def draw(self):
         self.screen.fill((0, 0, 0))
         
+        # Desenhar bordas (opcional - visual)
+        pygame.draw.rect(self.screen, (50, 50, 50), 
+                        (0, 0, self.width * self.cell_size, self.height * self.cell_size), 2)
+        
         # Desenhar cobra
-        for segment in self.snake.snake:
-            pygame.draw.rect(self.screen, (0, 255, 0), 
+        for i, segment in enumerate(self.snake.snake):
+            color = (0, 255, 0) if i == 0 else (0, 200, 0)  # Cabeça mais clara
+            pygame.draw.rect(self.screen, color, 
                            (segment[0] * self.cell_size, segment[1] * self.cell_size, 
                             self.cell_size, self.cell_size))
         
@@ -49,11 +55,34 @@ class SnakeGame:
         score_text = self.font.render(f"Score: {self.snake.score}", True, (255, 255, 255))
         self.screen.blit(score_text, (10, 10))
         
-        # Game Over
+        # Game Over - Mensagem específica para colisão com bordas
         if self.snake.game_over:
-            game_over_text = self.font.render("GAME OVER - Press R to restart", True, (255, 255, 255))
-            text_rect = game_over_text.get_rect(center=(self.width * self.cell_size // 2, self.height * self.cell_size // 2))
+            head_x, head_y = self.snake.snake[0]
+            
+            # Detectar tipo de colisão
+            collision_type = "PAREDE"
+            if head_x < 0:
+                collision_type = "PAREDE ESQUERDA"
+            elif head_x >= self.snake.width:
+                collision_type = "PAREDE DIREITA" 
+            elif head_y < 0:
+                collision_type = "PAREDE SUPERIOR"
+            elif head_y >= self.snake.height:
+                collision_type = "PAREDE INFERIOR"
+            elif len(self.snake.snake) > 1 and self.snake.snake[0] in self.snake.snake[1:]:
+                collision_type = "PRÓPRIO CORPO"
+            
+            game_over_text = self.font.render("GAME OVER", True, (255, 0, 0))
+            collision_text = self.small_font.render(f"Colisão: {collision_type}", True, (255, 255, 0))
+            restart_text = self.small_font.render("Pressione R para reiniciar", True, (255, 255, 255))
+            
+            text_rect = game_over_text.get_rect(center=(self.width * self.cell_size // 2, self.height * self.cell_size // 2 - 30))
+            collision_rect = collision_text.get_rect(center=(self.width * self.cell_size // 2, self.height * self.cell_size // 2))
+            restart_rect = restart_text.get_rect(center=(self.width * self.cell_size // 2, self.height * self.cell_size // 2 + 30))
+            
             self.screen.blit(game_over_text, text_rect)
+            self.screen.blit(collision_text, collision_rect)
+            self.screen.blit(restart_text, restart_rect)
         
         pygame.display.flip()
     
