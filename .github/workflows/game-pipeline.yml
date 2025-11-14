@@ -1,0 +1,54 @@
+name: Snake Game Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v3
+      
+    - name: Configurar Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+        
+    - name: Instalar dependências
+      run: |
+        pip install -r requirements.txt
+        
+    - name: Executar testes unitários
+      run: |
+        python -m pytest tests/ -v
+        
+    - name: Verificar sintaxe Python
+      run: |
+        python -m py_compile src/*.py
+        echo "✅ Sintaxe Python verificada!"
+        
+  build:
+    runs-on: windows-latest
+    needs: test
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v3
+      
+    - name: Configurar Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+        
+    - name: Instalar dependências
+      run: |
+        pip install -r requirements.txt
+        
+    - name: Verificar se o jogo inicia
+      run: |
+        python -c "from src.snake_game import SnakeGame; print('🎮 Jogo carregado com sucesso!')"
